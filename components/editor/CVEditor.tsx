@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+  CVSectionType,
   Certification,
   CVBasics,
   CVDocument,
@@ -10,6 +11,9 @@ import type {
 } from "@/lib/document/types";
 import {
   getBasics,
+  getSection,
+  moveSection,
+  setSectionVisibility,
   getCertifications,
   getEducation,
   getExperience,
@@ -165,6 +169,60 @@ export function CVEditor({
   const education = getEducation(document);
   const projects = getProjects(document);
   const certifications = getCertifications(document);
+
+  function sectionActions(
+    type: CVSectionType,
+    title: string,
+    extra?: ReactNode,
+  ) {
+    const section = getSection(document, type);
+    const orderedSections = [...document.sections].sort(
+      (a, b) => a.order - b.order,
+    );
+    const index = orderedSections.findIndex(
+      (item) => item.type === type,
+    );
+
+    if (!section) return extra ?? null;
+
+    return (
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
+        {extra}
+        <button
+          type="button"
+          onClick={() => onChange(moveSection(document, type, -1))}
+          disabled={index <= 0}
+          aria-label={`Move ${title} section up`}
+          title={`Move ${title} section up`}
+          className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          onClick={() => onChange(moveSection(document, type, 1))}
+          disabled={index < 0 || index >= orderedSections.length - 1}
+          aria-label={`Move ${title} section down`}
+          title={`Move ${title} section down`}
+          className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onChange(
+              setSectionVisibility(document, type, !section.visible),
+            )
+          }
+          aria-pressed={section.visible}
+          className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500"
+        >
+          {section.visible ? "Hide" : "Show"}
+        </button>
+      </div>
+    );
+  }
 
   function handleBasicsChange(
     field: keyof CVBasics,
@@ -411,7 +469,10 @@ export function CVEditor({
   return (
     <aside className="cv-editor-sidebar min-h-[calc(100vh-61px)] border-r border-gray-200 bg-[#f5f5f3] print:hidden">
       <div className="sticky top-[61px] max-h-[calc(100vh-61px)] overflow-y-auto">
-        <EditorSection title="Personal information">
+        <EditorSection
+          title="Personal information"
+          action={sectionActions("basics", "Personal information")}
+        >
           <EditorField
             label="Name"
             value={basics.name}
@@ -477,7 +538,10 @@ export function CVEditor({
           />
         </EditorSection>
 
-        <EditorSection title="Profile">
+        <EditorSection
+          title="Profile"
+          action={sectionActions("summary", "Profile")}
+        >
           <EditorTextarea
             label="Summary"
             value={summary}
@@ -489,15 +553,17 @@ export function CVEditor({
 
         <EditorSection
           title="Experience"
-          action={
+          action={sectionActions(
+            "experience",
+            "Experience",
             <button
               type="button"
               onClick={addExperience}
               className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
             >
               Add
-            </button>
-          }
+            </button>,
+          )}
         >
           {experience.length === 0 ? (
             <EmptyState>
@@ -608,15 +674,17 @@ export function CVEditor({
 
         <EditorSection
           title="Education"
-          action={
+          action={sectionActions(
+            "education",
+            "Education",
             <button
               type="button"
               onClick={addEducation}
               className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
             >
               Add
-            </button>
-          }
+            </button>,
+          )}
         >
           {education.length === 0 ? (
             <EmptyState>
@@ -711,7 +779,10 @@ export function CVEditor({
           )}
         </EditorSection>
 
-        <EditorSection title="Skills">
+        <EditorSection
+          title="Skills"
+          action={sectionActions("skills", "Skills")}
+        >
           <div className="space-y-3">
             <div className="flex gap-2">
               <input
@@ -767,15 +838,17 @@ export function CVEditor({
 
         <EditorSection
           title="Projects"
-          action={
+          action={sectionActions(
+            "projects",
+            "Projects",
             <button
               type="button"
               onClick={addProject}
               className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
             >
               Add
-            </button>
-          }
+            </button>,
+          )}
         >
           {projects.length === 0 ? (
             <EmptyState>
@@ -845,15 +918,17 @@ export function CVEditor({
 
         <EditorSection
           title="Certifications"
-          action={
+          action={sectionActions(
+            "certifications",
+            "Certifications",
             <button
               type="button"
               onClick={addCertification}
               className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
             >
               Add
-            </button>
-          }
+            </button>,
+          )}
         >
           {certifications.length === 0 ? (
             <EmptyState>
