@@ -258,6 +258,20 @@ export function moveSectionById(
   };
 }
 
+export function updateTemplate(
+  document: CVDocument,
+  templateId: string,
+): CVDocument {
+  return {
+    ...document,
+    updatedAt: new Date().toISOString(),
+    settings: {
+      ...document.settings,
+      templateId,
+    },
+  };
+}
+
 export function addCustomSection(
   document: CVDocument,
 ): CVDocument {
