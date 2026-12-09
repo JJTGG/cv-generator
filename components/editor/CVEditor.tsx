@@ -198,30 +198,41 @@ export function CVEditor({
     return (
       <div className="flex flex-wrap items-center justify-end gap-1.5">
         {extra}
-        <button
-          type="button"
-          onClick={() =>
-            onChange(moveSectionById(document, sectionId, -1))
-          }
-          disabled={index <= 0}
-          aria-label={`Move ${title} section up`}
-          title={`Move ${title} section up`}
-          className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          ↑
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            onChange(moveSectionById(document, sectionId, 1))
-          }
-          disabled={index < 0 || index >= orderedSections.length - 1}
-          aria-label={`Move ${title} section down`}
-          title={`Move ${title} section down`}
-          className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          ↓
-        </button>
+        {section.type === "basics" ? (
+          <span
+            className="px-1 text-[10px] text-gray-400"
+            title="Personal information stays at the top of the CV."
+          >
+            Top
+          </span>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(moveSectionById(document, sectionId, -1))
+              }
+              disabled={index <= 0}
+              aria-label={`Move ${title} section up`}
+              title={`Move ${title} section up`}
+              className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(moveSectionById(document, sectionId, 1))
+              }
+              disabled={index < 0 || index >= orderedSections.length - 1}
+              aria-label={`Move ${title} section down`}
+              title={`Move ${title} section down`}
+              className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ↓
+            </button>
+          </>
+        )}
         <button
           type="button"
           onClick={() =>
