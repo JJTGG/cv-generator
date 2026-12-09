@@ -27,6 +27,8 @@ export default function HomePage() {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saving");
   const [importError, setImportError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const latestDocumentRef = useRef<CVDocument | null>(null);
+  latestDocumentRef.current = cv;
 
   useEffect(() => {
     let document = loadDocument();
@@ -72,6 +74,43 @@ export default function HomePage() {
 
     return () => window.clearTimeout(timeout);
   }, [cv, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+
+    function persistLatestDocument() {
+      const latestDocument = latestDocumentRef.current;
+
+      if (latestDocument) {
+        setSaveStatus(
+          saveDocument(latestDocument) ? "saved" : "error",
+        );
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (window.document.visibilityState === "hidden") {
+        persistLatestDocument();
+      }
+    }
+
+    window.addEventListener("pagehide", persistLatestDocument);
+    window.document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "pagehide",
+        persistLatestDocument,
+      );
+      window.document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange,
+      );
+    };
+  }, [ready]);
 
   function resetDocument() {
     const confirmed = window.confirm(
