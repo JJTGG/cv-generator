@@ -330,6 +330,20 @@ export function removeCustomSection(
   };
 }
 
+export function updateTemplate(
+  document: CVDocument,
+  templateId: string,
+): CVDocument {
+  return {
+    ...document,
+    updatedAt: new Date().toISOString(),
+    settings: {
+      ...document.settings,
+      templateId,
+    },
+  };
+}
+
 export function updateBasics(
   document: CVDocument,
   field: keyof CVBasics,
