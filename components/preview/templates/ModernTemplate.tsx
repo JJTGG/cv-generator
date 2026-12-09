@@ -142,7 +142,7 @@ function CertificationEntry({ item }: { item: Certification }) {
   );
 }
 
-function hasSectionContent(document: CVDocument, section: CVSection) {
+function hasSectionContent(section: CVSection) {
   switch (section.type) {
     case "basics":
       return Object.values(section.data).some(hasText);
@@ -194,7 +194,7 @@ export function ModernTemplate({ document }: ModernTemplateProps) {
   );
   const visibleSections = [...document.sections]
     .filter((section) => section.type !== "basics")
-    .filter((section) => section.visible && hasSectionContent(document, section))
+    .filter((section) => section.visible && hasSectionContent(section))
     .sort((a, b) => a.order - b.order);
 
   return (
