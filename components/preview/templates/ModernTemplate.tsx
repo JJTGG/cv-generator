@@ -181,10 +181,10 @@ export function ModernTemplate({ document }: ModernTemplateProps) {
   const summary = getSummary(document);
   const skills = getSkills(document).filter(hasText);
   const experience = getExperience(document).filter((item) =>
-    [item.role, item.company, item.location, item.description].some(hasText),
+    [item.role, item.company, item.location, item.startDate, item.endDate, item.description].some(hasText),
   );
   const education = getEducation(document).filter((item) =>
-    [item.degree, item.school, item.location].some(hasText),
+    [item.degree, item.school, item.location, item.startDate, item.endDate].some(hasText),
   );
   const projects = getProjects(document).filter((item) =>
     [item.name, item.description, item.link].some(hasText),
