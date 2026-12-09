@@ -2,7 +2,7 @@
 
 ## Summary
 
-CV Studio helps people create, organize, and export professional CVs. It runs without customer accounts; the active document stays in the user's browser and can be exported as a backup.
+CV Studio helps people create, organize, and export professional CVs. It runs without customer accounts; CVs stay in the user's browser and can be exported as backups.
 
 ## Audience
 
@@ -51,20 +51,20 @@ If analytics are added, use only aggregate interaction events; never include CV 
 
 ## Roadmap
 
-### 1. Product foundation
-Keep documentation and the interface aligned with current behavior. Confirm supported browsers and page sizes.
+### 1. Product foundation — implemented
+The account-free local workflow, structured editor, import/export, and privacy guidance are in place.
 
-### 2. Reliable editor
-Support user-created sections, section ordering/visibility, robust local saving, safe import/export, responsive controls, and accessible editing.
+### 2. Reliable editor — implemented; usability verification remains
+Users can edit standard and custom sections, reorder and show or hide sections, and import validated backups. Verify responsive and keyboard interaction with users and supported browsers.
 
-### 3. Document management
-Let users create, rename, duplicate, switch, and delete multiple CVs stored locally.
+### 3. Document management — implemented
+Users can create, rename, duplicate, switch, and delete multiple locally stored CVs.
 
-### 4. Templates and export
-Add distinct templates and verify print layout, selectable text, and pagination in supported browsers.
+### 4. Templates and export — templates implemented; print verification remains
+Professional and Modern templates are available. Verify page sizes, print layout, selectable text, and pagination in supported browsers.
 
-### 5. Launch quality
-Run usability sessions, resolve major friction, publish support and privacy information, and verify the production deployment.
+### 5. Launch quality — remaining
+Run usability sessions, resolve major friction, publish final support and privacy information, choose a license, and verify the production deployment.
 
 ## Open product decisions
 
