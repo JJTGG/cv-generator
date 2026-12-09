@@ -152,11 +152,11 @@ function hasSectionContent(section: CVSection) {
       return section.data.some(hasText);
     case "experience":
       return section.data.some((item) =>
-        [item.role, item.company, item.location, item.description].some(hasText),
+        [item.role, item.company, item.location, item.startDate, item.endDate, item.description].some(hasText),
       );
     case "education":
       return section.data.some((item) =>
-        [item.degree, item.school, item.location].some(hasText),
+        [item.degree, item.school, item.location, item.startDate, item.endDate].some(hasText),
       );
     case "projects":
       return section.data.some((item) =>
