@@ -231,8 +231,6 @@ export function ModernTemplate({ document }: ModernTemplateProps) {
 
       {visibleSections.map((section) => {
         switch (section.type) {
-          case "basics":
-            return null;
           case "summary":
             return (
               <Section key={section.id} title={section.title || "Profile"}>
