@@ -345,8 +345,9 @@ export default function HomePage() {
           updatedAt: now,
         };
 
+        const currentCollection = latestCollectionRef.current;
         commitCollection(
-          [...documents, importedDocument],
+          [...currentCollection.documents, importedDocument],
           importedDocument.id,
         );
       } catch {
