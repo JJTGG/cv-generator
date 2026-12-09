@@ -143,6 +143,56 @@ function updateSectionByType(
   );
 }
 
+export function setSectionVisibility(
+  document: CVDocument,
+  type: CVSectionType,
+  visible: boolean,
+): CVDocument {
+  return updateSectionByType(
+    document,
+    type,
+    (section) => ({ ...section, visible }),
+  );
+}
+
+export function moveSection(
+  document: CVDocument,
+  type: CVSectionType,
+  direction: -1 | 1,
+): CVDocument {
+  const orderedSections = [...document.sections].sort(
+    (a, b) => a.order - b.order,
+  );
+  const currentIndex = orderedSections.findIndex(
+    (section) => section.type === type,
+  );
+  const nextIndex = currentIndex + direction;
+
+  if (
+    currentIndex < 0 ||
+    nextIndex < 0 ||
+    nextIndex >= orderedSections.length
+  ) {
+    return document;
+  }
+
+  const [section] = orderedSections.splice(currentIndex, 1);
+  orderedSections.splice(nextIndex, 0, section);
+
+  const orderById = new Map(
+    orderedSections.map((item, order) => [item.id, order]),
+  );
+
+  return {
+    ...document,
+    updatedAt: new Date().toISOString(),
+    sections: document.sections.map((item) => ({
+      ...item,
+      order: orderById.get(item.id) ?? item.order,
+    })),
+  };
+}
+
 export function updateBasics(
   document: CVDocument,
   field: keyof CVBasics,
