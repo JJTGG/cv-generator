@@ -114,7 +114,7 @@ function EditorSection({
 }) {
   return (
     <section className="border-b border-gray-200 px-5 py-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-semibold text-gray-900">
           {title}
         </h2>
@@ -215,6 +215,7 @@ export function CVEditor({
               setSectionVisibility(document, type, !section.visible),
             )
           }
+          aria-label={`${section.visible ? "Hide" : "Show"} ${title} section`}
           aria-pressed={section.visible}
           className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500"
         >
