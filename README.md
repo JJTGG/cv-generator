@@ -11,7 +11,7 @@ CV Studio is a browser-based CV editor for creating, previewing, and printing a 
 - Print or save as PDF using the browser's print dialog.
 - Reset the current document.
 
-The app currently has one template. It does not currently provide customer accounts, cloud sync, online checkout, AI writing, or a server-side CV database.
+The app currently has one template and does not yet let users create custom sections. It has no account system or remote CV storage; the roadmap focuses on completing the editing experience and export quality.
 
 ## Run locally
 
@@ -46,7 +46,7 @@ See [docs/PRIVACY.md](docs/PRIVACY.md) for the current data-flow summary and pla
 
 ## Product direction
 
-The first release prioritizes a dependable free CV workflow and readable PDF output. Future paid value may include additional templates and saved CV variants as a one-time purchase. Paystack is the planned checkout provider, but live checkout is not implemented and will wait for merchant onboarding and credentials. Customer accounts and subscriptions are not part of the current plan.
+The product direction is a dependable, account-free CV editor with flexible sections, useful templates, reliable local data, and readable exports. The roadmap focuses on completing and polishing that core experience.
 
 - [Product requirements and roadmap](docs/PRODUCT.md)
 - [Architecture and data model](docs/ARCHITECTURE.md)
