@@ -19,9 +19,12 @@ import {
 
 const STORAGE_KEY = "cv-studio-document";
 
+type SaveStatus = "saving" | "saved" | "error";
+
 export default function HomePage() {
   const [cv, setCv] = useState<CVDocument | null>(null);
   const [ready, setReady] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saving");
   const [importError, setImportError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -61,8 +64,10 @@ export default function HomePage() {
   useEffect(() => {
     if (!ready || !cv) return;
 
+    setSaveStatus("saving");
+
     const timeout = window.setTimeout(() => {
-      saveDocument(cv);
+      setSaveStatus(saveDocument(cv) ? "saved" : "error");
     }, 350);
 
     return () => window.clearTimeout(timeout);
@@ -188,10 +193,17 @@ export default function HomePage() {
     );
   }
 
+  const saveMessage =
+    saveStatus === "saving"
+      ? "Saving in this browser…"
+      : saveStatus === "saved"
+        ? "Saved in this browser"
+        : "Could not save here. Use Export to back up your CV.";
+
   return (
     <main className="min-h-screen bg-[#f5f5f3]">
       <header className="cv-app-header sticky top-0 z-20 border-b border-gray-200 bg-[#f5f5f3]/95 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-3 lg:px-8">
+        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3 px-5 py-3 lg:px-8">
           <div>
             <h1 className="text-base font-semibold tracking-tight text-gray-900">
               CV Studio
@@ -202,7 +214,15 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <span
+              role="status"
+              aria-live="polite"
+              className={`text-xs ${saveStatus === "error" ? "text-red-700" : "text-gray-500"}`}
+            >
+              {saveMessage}
+            </span>
+
             <input
               ref={fileInputRef}
               type="file"
