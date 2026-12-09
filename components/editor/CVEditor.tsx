@@ -1,6 +1,8 @@
 "use client";
 
 import type {
+  CVSectionType,
+  CVCustomSection,
   Certification,
   CVBasics,
   CVDocument,
@@ -9,8 +11,14 @@ import type {
   Project,
 } from "@/lib/document/types";
 import {
+  addCustomSection,
   getBasics,
+  getSection,
   getCertifications,
+  moveSectionById,
+  removeCustomSection,
+  setSectionVisibilityById,
+  updateCustomSection,
   getEducation,
   getExperience,
   getProjects,
@@ -112,7 +120,7 @@ function EditorSection({
 }) {
   return (
     <section className="border-b border-gray-200 px-5 py-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-sm font-semibold text-gray-900">
           {title}
         </h2>
@@ -167,6 +175,98 @@ export function CVEditor({
   const education = getEducation(document);
   const projects = getProjects(document);
   const certifications = getCertifications(document);
+  const customSections = document.sections.filter(
+    (section): section is CVCustomSection =>
+      section.type === "custom",
+  );
+
+  function sectionActionControls(
+    sectionId: string,
+    title: string,
+    extra?: ReactNode,
+  ) {
+    const section = document.sections.find(
+      (item) => item.id === sectionId,
+    );
+    const orderedSections = [...document.sections].sort(
+      (a, b) => a.order - b.order,
+    );
+    const index = orderedSections.findIndex(
+      (item) => item.id === sectionId,
+    );
+
+    if (!section) return extra ?? null;
+
+    return (
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
+        {extra}
+        {section.type === "basics" ? (
+          <span
+            className="px-1 text-[10px] text-gray-400"
+            title="Personal information stays at the top of the CV."
+          >
+            Top
+          </span>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(moveSectionById(document, sectionId, -1))
+              }
+              disabled={index <= 0}
+              aria-label={`Move ${title} section up`}
+              title={`Move ${title} section up`}
+              className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onChange(moveSectionById(document, sectionId, 1))
+              }
+              disabled={index < 0 || index >= orderedSections.length - 1}
+              aria-label={`Move ${title} section down`}
+              title={`Move ${title} section down`}
+              className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ↓
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() =>
+            onChange(
+              setSectionVisibilityById(
+                document,
+                sectionId,
+                !section.visible,
+              ),
+            )
+          }
+          aria-label={`${section.visible ? "Hide" : "Show"} ${title} section`}
+          aria-pressed={section.visible}
+          className="border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition hover:border-gray-500"
+        >
+          {section.visible ? "Hide" : "Show"}
+        </button>
+      </div>
+    );
+  }
+
+  function sectionActions(
+    type: CVSectionType,
+    title: string,
+    extra?: ReactNode,
+  ) {
+    const section = getSection(document, type);
+
+    return section
+      ? sectionActionControls(section.id, title, extra)
+      : extra ?? null;
+  }
 
   function handleBasicsChange(
     field: keyof CVBasics,
@@ -444,7 +544,10 @@ export function CVEditor({
           </p>
         </EditorSection>
 
-        <EditorSection title="Personal information">
+        <EditorSection
+          title="Personal information"
+          action={sectionActions("basics", "Personal information")}
+        >
           <EditorField
             label="Name"
             value={basics.name}
@@ -510,7 +613,10 @@ export function CVEditor({
           />
         </EditorSection>
 
-        <EditorSection title="Profile">
+        <EditorSection
+          title="Profile"
+          action={sectionActions("summary", "Profile")}
+        >
           <EditorTextarea
             label="Summary"
             value={summary}
@@ -522,15 +628,17 @@ export function CVEditor({
 
         <EditorSection
           title="Experience"
-          action={
+          action={sectionActions(
+            "experience",
+            "Experience",
             <button
               type="button"
               onClick={addExperience}
               className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
             >
               Add
-            </button>
-          }
+            </button>,
+          )}
         >
           {experience.length === 0 ? (
             <EmptyState>
@@ -641,15 +749,17 @@ export function CVEditor({
 
         <EditorSection
           title="Education"
-          action={
+          action={sectionActions(
+            "education",
+            "Education",
             <button
               type="button"
               onClick={addEducation}
               className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
             >
               Add
-            </button>
-          }
+            </button>,
+          )}
         >
           {education.length === 0 ? (
             <EmptyState>
@@ -744,7 +854,10 @@ export function CVEditor({
           )}
         </EditorSection>
 
-        <EditorSection title="Skills">
+        <EditorSection
+          title="Skills"
+          action={sectionActions("skills", "Skills")}
+        >
           <div className="space-y-3">
             <div className="flex gap-2">
               <input
@@ -800,15 +913,17 @@ export function CVEditor({
 
         <EditorSection
           title="Projects"
-          action={
+          action={sectionActions(
+            "projects",
+            "Projects",
             <button
               type="button"
               onClick={addProject}
               className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
             >
               Add
-            </button>
-          }
+            </button>,
+          )}
         >
           {projects.length === 0 ? (
             <EmptyState>
@@ -878,15 +993,17 @@ export function CVEditor({
 
         <EditorSection
           title="Certifications"
-          action={
+          action={sectionActions(
+            "certifications",
+            "Certifications",
             <button
               type="button"
               onClick={addCertification}
               className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
             >
               Add
-            </button>
-          }
+            </button>,
+          )}
         >
           {certifications.length === 0 ? (
             <EmptyState>
@@ -963,6 +1080,81 @@ export function CVEditor({
                 />
               </div>
             ))
+          )}
+        </EditorSection>
+
+        {customSections.map((section) => (
+          <EditorSection
+            key={section.id}
+            title={section.title || "Additional information"}
+            action={sectionActionControls(
+              section.id,
+              section.title || "Additional information",
+              <button
+                type="button"
+                onClick={() =>
+                  onChange(removeCustomSection(document, section.id))
+                }
+                className="text-xs font-medium text-gray-500 underline decoration-gray-300 underline-offset-4 transition hover:text-red-600"
+              >
+                Remove
+              </button>,
+            )}
+          >
+            <EditorField
+              label="Section title"
+              value={section.title}
+              onChange={(value) =>
+                onChange(
+                  updateCustomSection(
+                    document,
+                    section.id,
+                    "title",
+                    value,
+                  ),
+                )
+              }
+              placeholder="Additional information"
+            />
+            <EditorTextarea
+              label="Content"
+              value={section.data.content}
+              onChange={(value) =>
+                onChange(
+                  updateCustomSection(
+                    document,
+                    section.id,
+                    "content",
+                    value,
+                  ),
+                )
+              }
+              placeholder="Add relevant information..."
+              rows={6}
+            />
+          </EditorSection>
+        ))}
+
+        <EditorSection
+          title="Custom sections"
+          action={
+            <button
+              type="button"
+              onClick={() => onChange(addCustomSection(document))}
+              className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
+            >
+              Add section
+            </button>
+          }
+        >
+          {customSections.length === 0 ? (
+            <EmptyState>
+              Add a section for publications, volunteer work, awards, or other details.
+            </EmptyState>
+          ) : (
+            <EmptyState>
+              Use the arrows beside each section title to change its order.
+            </EmptyState>
           )}
         </EditorSection>
 
