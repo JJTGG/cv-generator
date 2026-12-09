@@ -79,6 +79,29 @@ export default function HomePage() {
     setActiveDocumentId(nextActiveDocumentId);
   }
 
+  function getUniqueDocumentName(baseName: string) {
+    const existingNames = new Set(
+      latestCollectionRef.current.documents.map(
+        (document) => document.name.trim().toLowerCase(),
+      ),
+    );
+    const normalizedBase = baseName.trim() || "Untitled CV";
+
+    if (!existingNames.has(normalizedBase.toLowerCase())) {
+      return normalizedBase;
+    }
+
+    let suffix = 2;
+    let candidate = normalizedBase + " " + suffix;
+
+    while (existingNames.has(candidate.toLowerCase())) {
+      suffix += 1;
+      candidate = normalizedBase + " " + suffix;
+    }
+
+    return candidate;
+  }
+
   useEffect(() => {
     let collection = loadDocumentCollection();
 
@@ -186,6 +209,8 @@ export default function HomePage() {
 
   function createDocument() {
     const nextDocument = createDefaultDocument();
+    nextDocument.name = getUniqueDocumentName(nextDocument.name);
+
     const nextDocuments = [...documents, nextDocument];
 
     commitCollection(nextDocuments, nextDocument.id);
@@ -199,7 +224,9 @@ export default function HomePage() {
     const duplicate: CVDocument = {
       ...cv,
       id: identity.id,
-      name: (cv.name || "Untitled CV") + " (copy)",
+      name: getUniqueDocumentName(
+        (cv.name || "Untitled CV") + " (copy)",
+      ),
       createdAt: now,
       updatedAt: now,
       sections: cv.sections.map((section) => ({ ...section })),
@@ -340,7 +367,9 @@ export default function HomePage() {
         const importedDocument: CVDocument = {
           ...imported,
           id: identity.id,
-          name: imported.name.trim() || "Imported CV",
+          name: getUniqueDocumentName(
+            imported.name.trim() || "Imported CV",
+          ),
           createdAt: now,
           updatedAt: now,
         };
