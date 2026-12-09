@@ -28,7 +28,10 @@ export default function HomePage() {
   const [importError, setImportError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const latestDocumentRef = useRef<CVDocument | null>(null);
-  latestDocumentRef.current = cv;
+
+  useEffect(() => {
+    latestDocumentRef.current = cv;
+  }, [cv]);
 
   useEffect(() => {
     let document = loadDocument();
