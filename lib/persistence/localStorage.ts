@@ -120,6 +120,12 @@ export function saveDocumentCollection(
       JSON.stringify(collection),
     );
 
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // The collection is saved; keep reporting success if legacy cleanup is blocked.
+    }
+
     return true;
   } catch {
     return false;
