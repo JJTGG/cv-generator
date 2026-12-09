@@ -2,76 +2,73 @@
 
 ## Summary
 
-CV Studio helps job seekers turn their experience into a clear, professional CV they can confidently send to employers. It is designed to work without customer accounts: users edit locally, save in their browser, and can export a portable backup.
+CV Studio helps people create, organize, and export professional CVs. It runs without customer accounts; the active document stays in the user's browser and can be exported as a backup.
 
-## Audience hypothesis
+## Audience
 
-Start with individual job seekers who need to create or update a CV quickly: students, early-career candidates, career changers, and working professionals.
+Initial audience: individual job seekers, including students, early-career candidates, career changers, and working professionals. The first release should be useful without assuming a particular industry or country.
 
 ## Product promise
 
-Create a readable CV, see how it will look, and export it without needing an account or handing over personal career data.
+Create and tailor a readable CV, see the result as you edit, and export it without registration or a cloud account.
 
 ## Principles
 
-1. **No account required.** Editing, saving, and exporting a usable CV must work without registration.
-2. **User-owned data.** Provide backup, import, reset, and clear explanations of local storage.
+1. **No account required.** Create, edit, save, and export without registration.
+2. **User-owned data.** Explain browser storage and support backup, import, and reset.
 3. **Readable output first.** Prioritize legibility, accessible structure, selectable PDF text, and reliable pagination.
-4. **Honest assistance.** Never invent a qualification, employer, date, or achievement for the user.
-5. **No registration or payment gate.** Users can create and export their CV without an account.
-6. **Privacy by default.** Do not send CV contents to analytics, advertising, or AI services without a deliberate, explicit feature choice.
+4. **Honest content.** Never invent a qualification, employer, date, or achievement.
+5. **Privacy by default.** Do not send CV contents to analytics or other services.
+6. **Low friction.** Keep the main editing and export flow direct and understandable.
 
-## MVP scope
+## Core product scope
 
-### Must have
+- Personal details, profile, work experience, education, skills, projects, certifications, and user-created sections.
+- Add, edit, delete, reorder, and show/hide sections and repeatable entries.
+- Live preview and clean print/PDF output.
+- Local autosave with clear save status and safe handling of storage failures.
+- JSON backup export/import with validation and useful errors.
+- Multiple named CV documents stored locally.
+- Accessible, responsive editing and helpful empty states.
+- A small set of distinct, readable templates.
 
-- Personal details, profile, work experience, education, skills, projects, certifications, and custom sections.
-- Add, edit, remove, reorder, and show/hide sections and repeatable entries.
-- Live preview and robust print/PDF output.
-- Local autosave with safe handling of storage failures.
-- JSON backup export and import with validation and useful errors.
-- First-run guidance, empty states, and clear save/data-location messaging.
-- Responsive and keyboard-accessible editing.
-- Setup, privacy, support, and feature-status documentation.
+## Out of scope
 
-### Not in MVP
-
-- Customer accounts, CV cloud storage, or subscriptions.
-- Public CV hosting, job-board scraping, or automatic applications.
-- AI writing features.
-- Live checkout before the product owner has a Paystack merchant account and credentials.
+- Customer accounts and cloud CV storage.
+- Payments, subscriptions, advertising, and paid feature gates.
+- Job-board scraping, automatic applications, and public CV hosting.
+- AI processing of CV content.
 
 ## Success measures
 
 - Users who start a CV and complete key sections.
-- Users who reach preview and produce a PDF.
+- Users who reach preview and create a PDF.
 - Time to first successful export.
-- Return use and number of variants created.
-- Paid conversion, refunds, support burden, and reasons for purchase.
+- Return use and number of local CV variants created.
 - User-reported confidence in the exported CV.
 
-Analytics should use aggregate events only and never include CV text or contact information.
+If analytics are added, use only aggregate interaction events; never include CV text or contact information.
 
-## Release roadmap
+## Roadmap
 
 ### 1. Product foundation
-Complete accurate README and product, architecture, privacy, and monetization documentation. Confirm supported browsers and define known limitations.
+Keep documentation and the interface aligned with current behavior. Confirm supported browsers and page sizes.
 
 ### 2. Reliable editor
-Review editing flows, accessibility, mobile layout, import validation, autosave failure recovery, and print pagination. Add checks for key behaviors.
+Support user-created sections, section ordering/visibility, robust local saving, safe import/export, responsive controls, and accessible editing.
 
-### 3. User validation
-Test the end-to-end workflow with target users. Address the biggest friction points before expanding features.
+### 3. Document management
+Let users create, rename, duplicate, switch, and delete multiple CVs stored locally.
 
-### 4. One-time premium bundle
-After confirming demand, add a small set of differentiated templates and local named variants. Design the entitlement and recovery flow before checkout integration.
+### 4. Templates and export
+Add distinct templates and verify print layout, selectable text, and pagination in supported browsers.
 
-### 5. Optional ongoing features
-Only consider cloud sync, AI assistance, or a subscription after separately validating user value, privacy, and ongoing operating costs.
+### 5. Launch quality
+Run usability sessions, resolve major friction, publish support and privacy information, and verify the production deployment.
 
-## Open decisions
+## Open product decisions
 
-- First target audience and launch markets.
-- Product name and visual identity.
-- Which premium features belong in the first paid bundle.
-- Whether support and license delivery are manual at first or automated.
+- Final product name and visual identity.
+- Which template styles best serve the first users.
+- Whether A4, Letter, or both should be supported at launch.
+- Which browsers to support.
