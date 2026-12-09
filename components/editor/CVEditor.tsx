@@ -2,6 +2,7 @@
 
 import type {
   CVSectionType,
+  CVCustomSection,
   Certification,
   CVBasics,
   CVDocument,
@@ -10,11 +11,14 @@ import type {
   Project,
 } from "@/lib/document/types";
 import {
+  addCustomSection,
   getBasics,
   getSection,
-  moveSection,
-  setSectionVisibility,
   getCertifications,
+  moveSectionById,
+  removeCustomSection,
+  setSectionVisibilityById,
+  updateCustomSection,
   getEducation,
   getExperience,
   getProjects,
@@ -169,18 +173,24 @@ export function CVEditor({
   const education = getEducation(document);
   const projects = getProjects(document);
   const certifications = getCertifications(document);
+  const customSections = document.sections.filter(
+    (section): section is CVCustomSection =>
+      section.type === "custom",
+  );
 
-  function sectionActions(
-    type: CVSectionType,
+  function sectionActionControls(
+    sectionId: string,
     title: string,
     extra?: ReactNode,
   ) {
-    const section = getSection(document, type);
+    const section = document.sections.find(
+      (item) => item.id === sectionId,
+    );
     const orderedSections = [...document.sections].sort(
       (a, b) => a.order - b.order,
     );
     const index = orderedSections.findIndex(
-      (item) => item.type === type,
+      (item) => item.id === sectionId,
     );
 
     if (!section) return extra ?? null;
@@ -190,7 +200,9 @@ export function CVEditor({
         {extra}
         <button
           type="button"
-          onClick={() => onChange(moveSection(document, type, -1))}
+          onClick={() =>
+            onChange(moveSectionById(document, sectionId, -1))
+          }
           disabled={index <= 0}
           aria-label={`Move ${title} section up`}
           title={`Move ${title} section up`}
@@ -200,7 +212,9 @@ export function CVEditor({
         </button>
         <button
           type="button"
-          onClick={() => onChange(moveSection(document, type, 1))}
+          onClick={() =>
+            onChange(moveSectionById(document, sectionId, 1))
+          }
           disabled={index < 0 || index >= orderedSections.length - 1}
           aria-label={`Move ${title} section down`}
           title={`Move ${title} section down`}
@@ -212,7 +226,11 @@ export function CVEditor({
           type="button"
           onClick={() =>
             onChange(
-              setSectionVisibility(document, type, !section.visible),
+              setSectionVisibilityById(
+                document,
+                sectionId,
+                !section.visible,
+              ),
             )
           }
           aria-label={`${section.visible ? "Hide" : "Show"} ${title} section`}
@@ -223,6 +241,18 @@ export function CVEditor({
         </button>
       </div>
     );
+  }
+
+  function sectionActions(
+    type: CVSectionType,
+    title: string,
+    extra?: ReactNode,
+  ) {
+    const section = getSection(document, type);
+
+    return section
+      ? sectionActionControls(section.id, title, extra)
+      : extra ?? null;
   }
 
   function handleBasicsChange(
@@ -1006,6 +1036,81 @@ export function CVEditor({
                 />
               </div>
             ))
+          )}
+        </EditorSection>
+
+        {customSections.map((section) => (
+          <EditorSection
+            key={section.id}
+            title={section.title || "Additional information"}
+            action={sectionActionControls(
+              section.id,
+              section.title || "Additional information",
+              <button
+                type="button"
+                onClick={() =>
+                  onChange(removeCustomSection(document, section.id))
+                }
+                className="text-xs font-medium text-gray-500 underline decoration-gray-300 underline-offset-4 transition hover:text-red-600"
+              >
+                Remove
+              </button>,
+            )}
+          >
+            <EditorField
+              label="Section title"
+              value={section.title}
+              onChange={(value) =>
+                onChange(
+                  updateCustomSection(
+                    document,
+                    section.id,
+                    "title",
+                    value,
+                  ),
+                )
+              }
+              placeholder="Additional information"
+            />
+            <EditorTextarea
+              label="Content"
+              value={section.data.content}
+              onChange={(value) =>
+                onChange(
+                  updateCustomSection(
+                    document,
+                    section.id,
+                    "content",
+                    value,
+                  ),
+                )
+              }
+              placeholder="Add relevant information..."
+              rows={6}
+            />
+          </EditorSection>
+        ))}
+
+        <EditorSection
+          title="Custom sections"
+          action={
+            <button
+              type="button"
+              onClick={() => onChange(addCustomSection(document))}
+              className="text-xs font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:decoration-gray-900"
+            >
+              Add section
+            </button>
+          }
+        >
+          {customSections.length === 0 ? (
+            <EmptyState>
+              Add a section for publications, volunteer work, awards, or other details.
+            </EmptyState>
+          ) : (
+            <EmptyState>
+              Use the arrows beside each section title to change its order.
+            </EmptyState>
           )}
         </EditorSection>
 
