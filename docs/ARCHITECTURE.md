@@ -11,7 +11,7 @@
 - `lib/persistence/localStorage.ts` loads, saves, and removes the local document.
 - `app/globals.css` includes screen and print styling.
 
-The app has no CV API, account system, database, payment integration, or email service today.
+The app has no server-side CV API, account system, or remote database today.
 
 ## Current data flow
 
@@ -47,7 +47,7 @@ A no-account license still needs a recovery story when browser data is cleared o
 
 ## Hosting and runtime
 
-The current application can be developed and built without payment credentials. Production hosting will need a provider that supports the chosen Next.js deployment mode. Checkout and license delivery will require a publicly reachable server endpoint and transactional email capability; these are separate from the Paystack merchant account and must be selected before live fulfillment.
+The current application can be developed and built without external service credentials. Production hosting will need a provider that supports the chosen Next.js deployment mode.
 
 ## Future security checklist
 
