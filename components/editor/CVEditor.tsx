@@ -31,7 +31,9 @@ import {
   updateProjects,
   updateSkills,
   updateSummary,
+  updateTemplate,
 } from "@/lib/document/operations";
+import { CV_TEMPLATES } from "@/lib/templates/registry";
 import type { KeyboardEvent, ReactNode } from "react";
 import { useState } from "react";
 
@@ -511,6 +513,37 @@ export function CVEditor({
   return (
     <aside className="cv-editor-sidebar min-h-[calc(100vh-61px)] border-r border-gray-200 bg-[#f5f5f3] print:hidden">
       <div className="sticky top-[61px] max-h-[calc(100vh-61px)] overflow-y-auto">
+        <EditorSection title="Template">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-medium uppercase tracking-[0.08em] text-gray-500">
+              CV design
+            </span>
+            <select
+              value={
+                CV_TEMPLATES.some(
+                  (template) =>
+                    template.id === document.settings.templateId,
+                )
+                  ? document.settings.templateId
+                  : "professional"
+              }
+              onChange={(event) =>
+                onChange(updateTemplate(document, event.target.value))
+              }
+              className="w-full border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-gray-700"
+            >
+              {CV_TEMPLATES.map((template) => (
+                <option key={template.id} value={template.id}>
+                  {template.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="text-xs leading-relaxed text-gray-500">
+            Choose a layout for your CV. Your content stays the same.
+          </p>
+        </EditorSection>
+
         <EditorSection
           title="Personal information"
           action={sectionActions("basics", "Personal information")}
