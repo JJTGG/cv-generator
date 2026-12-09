@@ -167,7 +167,7 @@ function hasSectionContent(section: CVSection) {
         [item.name, item.issuer, item.date, item.link].some(hasText),
       );
     case "custom":
-      return hasText(section.title) || hasText(section.data.content);
+      return hasText(section.data.content);
     default:
       return false;
   }
