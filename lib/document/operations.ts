@@ -268,7 +268,11 @@ export function addCustomSection(
     type: "custom",
     title: "Additional information",
     visible: true,
-    order: document.sections.length,
+    order:
+      Math.max(
+        -1,
+        ...document.sections.map((section) => section.order),
+      ) + 1,
     data: {
       content: "",
     },
