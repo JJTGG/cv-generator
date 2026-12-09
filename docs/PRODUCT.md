@@ -18,7 +18,7 @@ Create a readable CV, see how it will look, and export it without needing an acc
 2. **User-owned data.** Provide backup, import, reset, and clear explanations of local storage.
 3. **Readable output first.** Prioritize legibility, accessible structure, selectable PDF text, and reliable pagination.
 4. **Honest assistance.** Never invent a qualification, employer, date, or achievement for the user.
-5. **Clear pricing.** Tell users what is free and what costs money before they invest time.
+5. **No registration or payment gate.** Users can create and export their CV without an account.
 6. **Privacy by default.** Do not send CV contents to analytics, advertising, or AI services without a deliberate, explicit feature choice.
 
 ## MVP scope
@@ -40,10 +40,6 @@ Create a readable CV, see how it will look, and export it without needing an acc
 - Public CV hosting, job-board scraping, or automatic applications.
 - AI writing features.
 - Live checkout before the product owner has a Paystack merchant account and credentials.
-
-## Paid value hypothesis
-
-Keep the core builder and one good template free. Test a one-time paid bundle for premium templates and multiple local CV variants. Consider other paid features only after user feedback shows a real need. A recurring plan is out of scope unless the product gains durable ongoing value.
 
 ## Success measures
 
