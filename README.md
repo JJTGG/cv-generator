@@ -4,14 +4,14 @@ CV Studio is a browser-based CV editor for creating, previewing, and printing a 
 
 ## Current features
 
-- Edit personal details, profile, experience, education, skills, projects, and certifications.
-- Preview one professional CV template while editing.
-- Autosave the active document in browser local storage.
-- Export and import a portable JSON backup.
+- Edit personal details, profile, experience, education, skills, projects, certifications, and custom sections.
+- Add, edit, remove, reorder, and show or hide sections.
+- Choose between Professional and Modern templates.
+- Create, switch, duplicate, rename, and delete multiple CVs stored in this browser.
+- Autosave the local CV collection and see its save status.
+- Import a validated JSON backup as a separate CV and export the active CV.
 - Print or save as PDF through the browser's print dialog.
-- Reset the current document.
-
-Users cannot yet create custom sections. The product roadmap focuses on completing the editing experience, adding useful templates, protecting local data, and improving export quality.
+- Reset the active CV.
 
 ## Run locally
 
