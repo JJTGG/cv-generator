@@ -1,5 +1,6 @@
 import type {
   CVBasics,
+  CVCustomSection,
   CVDocument,
   CVSection,
   CVSectionType,
@@ -141,6 +142,192 @@ function updateSectionByType(
     document,
     update(section),
   );
+}
+
+export function setSectionVisibility(
+  document: CVDocument,
+  type: CVSectionType,
+  visible: boolean,
+): CVDocument {
+  return updateSectionByType(
+    document,
+    type,
+    (section) => ({ ...section, visible }),
+  );
+}
+
+export function moveSection(
+  document: CVDocument,
+  type: CVSectionType,
+  direction: -1 | 1,
+): CVDocument {
+  const orderedSections = [...document.sections].sort(
+    (a, b) => a.order - b.order,
+  );
+  const currentIndex = orderedSections.findIndex(
+    (section) => section.type === type,
+  );
+  const nextIndex = currentIndex + direction;
+
+  if (
+    currentIndex < 0 ||
+    nextIndex < 0 ||
+    nextIndex >= orderedSections.length
+  ) {
+    return document;
+  }
+
+  const [section] = orderedSections.splice(currentIndex, 1);
+  orderedSections.splice(nextIndex, 0, section);
+
+  const orderById = new Map(
+    orderedSections.map((item, order) => [item.id, order]),
+  );
+
+  return {
+    ...document,
+    updatedAt: new Date().toISOString(),
+    sections: document.sections.map((item) => ({
+      ...item,
+      order: orderById.get(item.id) ?? item.order,
+    })),
+  };
+}
+
+function updateSectionById(
+  document: CVDocument,
+  sectionId: string,
+  update: (section: CVSection) => CVSection,
+): CVDocument {
+  const section = document.sections.find(
+    (item) => item.id === sectionId,
+  );
+
+  if (!section) return document;
+
+  return updateSection(document, update(section));
+}
+
+export function setSectionVisibilityById(
+  document: CVDocument,
+  sectionId: string,
+  visible: boolean,
+): CVDocument {
+  return updateSectionById(
+    document,
+    sectionId,
+    (section) => ({ ...section, visible }),
+  );
+}
+
+export function moveSectionById(
+  document: CVDocument,
+  sectionId: string,
+  direction: -1 | 1,
+): CVDocument {
+  const orderedSections = [...document.sections].sort(
+    (a, b) => a.order - b.order,
+  );
+  const currentIndex = orderedSections.findIndex(
+    (section) => section.id === sectionId,
+  );
+  const nextIndex = currentIndex + direction;
+
+  if (
+    currentIndex < 0 ||
+    nextIndex < 0 ||
+    nextIndex >= orderedSections.length
+  ) {
+    return document;
+  }
+
+  const [section] = orderedSections.splice(currentIndex, 1);
+  orderedSections.splice(nextIndex, 0, section);
+
+  const orderById = new Map(
+    orderedSections.map((item, order) => [item.id, order]),
+  );
+
+  return {
+    ...document,
+    updatedAt: new Date().toISOString(),
+    sections: document.sections.map((item) => ({
+      ...item,
+      order: orderById.get(item.id) ?? item.order,
+    })),
+  };
+}
+
+export function addCustomSection(
+  document: CVDocument,
+): CVDocument {
+  const customSection: CVCustomSection = {
+    id: `custom-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 8)}`,
+    type: "custom",
+    title: "Additional information",
+    visible: true,
+    order:
+      Math.max(
+        -1,
+        ...document.sections.map((section) => section.order),
+      ) + 1,
+    data: {
+      content: "",
+    },
+  };
+
+  return {
+    ...document,
+    updatedAt: new Date().toISOString(),
+    sections: [...document.sections, customSection],
+  };
+}
+
+export function updateCustomSection(
+  document: CVDocument,
+  sectionId: string,
+  field: "title" | "content",
+  value: string,
+): CVDocument {
+  return updateSectionById(
+    document,
+    sectionId,
+    (section) => {
+      if (section.type !== "custom") return section;
+
+      if (field === "title") {
+        return { ...section, title: value };
+      }
+
+      return {
+        ...section,
+        data: { ...section.data, content: value },
+      };
+    },
+  );
+}
+
+export function removeCustomSection(
+  document: CVDocument,
+  sectionId: string,
+): CVDocument {
+  const section = document.sections.find(
+    (item) => item.id === sectionId,
+  );
+
+  if (!section || section.type !== "custom") {
+    return document;
+  }
+
+  return {
+    ...document,
+    updatedAt: new Date().toISOString(),
+    sections: document.sections.filter(
+      (item) => item.id !== sectionId,
+    ),
+  };
 }
 
 export function updateBasics(

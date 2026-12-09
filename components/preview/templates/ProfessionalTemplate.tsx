@@ -318,6 +318,9 @@ export function ProfessionalTemplate({
   document,
 }: ProfessionalTemplateProps) {
   const basics = getBasics(document);
+  const basicsVisible = document.sections.some(
+    (section) => section.type === "basics" && section.visible,
+  );
   const summary = getSummary(document);
 
   const skills = getSkills(document).filter(hasText);
@@ -347,6 +350,7 @@ export function ProfessionalTemplate({
 
   return (
     <article className="cv-paper cv-document mx-auto bg-white text-[13px] leading-relaxed text-gray-800 shadow-sm print:mx-0 print:shadow-none">
+      {basicsVisible ? (
       <header className="border-b-2 border-gray-900 pb-5">
         <h1 className="break-words text-3xl font-bold tracking-tight text-gray-950">
           {hasText(basics.name)
@@ -401,6 +405,7 @@ export function ProfessionalTemplate({
           )}
         </div>
       </header>
+      ) : null}
 
       {visibleSections.map((section) => {
         if (section.type === "basics") {
