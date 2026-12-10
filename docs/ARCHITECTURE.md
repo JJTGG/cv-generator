@@ -3,7 +3,8 @@
 ## Current implementation
 
 - Next.js App Router with React and TypeScript.
-- `app/page.tsx` owns the browser-side document lifecycle and actions.
+- `app/page.tsx` renders the public product home.
+- `app/workspace/page.tsx` owns the browser-side document lifecycle and workspace views.
 - `components/editor/CVEditor.tsx` edits the structured CV.
 - `components/preview/CVPreview.tsx` selects a registered template.
 - `components/preview/templates/` contains the Professional and Modern templates.
@@ -11,11 +12,11 @@
 - `lib/persistence/localStorage.ts` loads, saves, and removes the local document.
 - `app/globals.css` includes screen and print styling.
 
-There is no server-side CV API, account system, or remote CV database.
+There is no server-side CV API, account system, or remote CV database. The product home is public; document management and editing run in the browser at `/workspace`.
 
 ## Current data flow
 
-1. The browser loads a versioned CV collection from local storage and migrates the previous single-CV save.
+1. The workspace loads a versioned CV collection from local storage and migrates the previous single-CV save.
 2. If no valid saved collection exists, it creates a default CV.
 3. Editor changes update the active typed document in the collection.
 4. The full collection is saved to local storage after a short debounce, with status surfaced to the user.
