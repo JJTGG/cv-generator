@@ -21,6 +21,12 @@ Create and tailor a readable CV, see the result as you edit, and export it witho
 5. **Privacy by default.** Do not send CV contents to analytics or other services.
 6. **Low friction.** Keep the main editing and export flow direct and understandable.
 
+## Product surfaces
+
+- Public product home with a clear explanation of the workflow and local data model.
+- Browser-local workspace for recent CVs, document creation, and template selection.
+- Focused editor with structured sections, live preview, and print/PDF export.
+
 ## Core product scope
 
 - Personal details, profile, work experience, education, skills, projects, certifications, and user-created sections.
@@ -63,8 +69,11 @@ Users can create, rename, duplicate, switch, and delete multiple locally stored 
 ### 4. Templates and export — templates implemented; print verification remains
 Professional and Modern templates are available. Verify page sizes, print layout, selectable text, and pagination in supported browsers.
 
-### 5. Launch quality — remaining
-Run usability sessions, resolve major friction, publish final support and privacy information, choose a license, and verify the production deployment.
+### 5. Platform experience — implemented
+A product home, document workspace, template gallery, and focused editor now form the main user journey.
+
+### 6. Launch quality — remaining
+Run usability sessions, resolve major friction, publish final support and privacy information, choose a license, and verify print output in supported browsers.
 
 ## Open product decisions
 
