@@ -1,547 +1,123 @@
-"use client";
+import Link from "next/link";
 
-import type { ChangeEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+const designs = [
+  { name: "Professional", label: "Clear and classic", tone: "bg-slate-950", canvas: "bg-slate-100" },
+  { name: "Modern", label: "A little more expressive", tone: "bg-blue-600", canvas: "bg-blue-50" },
+];
 
-import { CVEditor } from "@/components/editor/CVEditor";
-import { CVPreview } from "@/components/preview/CVPreview";
-import { createDefaultDocument } from "@/lib/document/defaults";
-import {
-  createDocumentFromLegacyCV,
-} from "@/lib/document/operations";
-import type { CVDocument } from "@/lib/document/types";
-import { isValidCVDocument } from "@/lib/document/validation";
-import {
-  loadDocumentCollection,
-  saveDocumentCollection,
-} from "@/lib/persistence/localStorage";
-import type {
-  CVDocumentCollection,
-} from "@/lib/persistence/localStorage";
-
-const STORAGE_KEY = "cv-studio-document";
-const MAX_IMPORT_FILE_SIZE = 5 * 1024 * 1024;
-
-type SaveStatus = "saving" | "saved" | "error";
-
-function createCollection(
-  documents: CVDocument[],
-  activeDocumentId: string,
-): CVDocumentCollection {
-  return {
-    version: 1,
-    documents,
-    activeDocumentId,
-  };
-}
-
-function readImportedDocument(value: unknown): CVDocument | null {
-  const candidate =
-    value &&
-    typeof value === "object" &&
-    "document" in value
-      ? value.document
-      : value;
-
-  if (isValidCVDocument(candidate)) {
-    return candidate;
-  }
-
-  return createDocumentFromLegacyCV(candidate);
-}
-
-export default function HomePage() {
-  const [documents, setDocuments] = useState<CVDocument[]>([]);
-  const [activeDocumentId, setActiveDocumentId] = useState("");
-  const [ready, setReady] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saving");
-  const [importError, setImportError] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const latestCollectionRef = useRef<CVDocumentCollection>(
-    createCollection([], ""),
-  );
-
-  const cv =
-    documents.find((document) => document.id === activeDocumentId) ??
-    null;
-
-  function commitCollection(
-    nextDocuments: CVDocument[],
-    nextActiveDocumentId: string,
-  ) {
-    const nextCollection = createCollection(
-      nextDocuments,
-      nextActiveDocumentId,
-    );
-
-    latestCollectionRef.current = nextCollection;
-    setDocuments(nextDocuments);
-    setActiveDocumentId(nextActiveDocumentId);
-  }
-
-  function getUniqueDocumentName(baseName: string) {
-    const existingNames = new Set(
-      latestCollectionRef.current.documents.map(
-        (document) => document.name.trim().toLowerCase(),
-      ),
-    );
-    const normalizedBase = baseName.trim() || "Untitled CV";
-
-    if (!existingNames.has(normalizedBase.toLowerCase())) {
-      return normalizedBase;
-    }
-
-    let suffix = 2;
-    let candidate = normalizedBase + " " + suffix;
-
-    while (existingNames.has(candidate.toLowerCase())) {
-      suffix += 1;
-      candidate = normalizedBase + " " + suffix;
-    }
-
-    return candidate;
-  }
-
-  useEffect(() => {
-    let collection = loadDocumentCollection();
-
-    if (!collection) {
-      let migratedDocument: CVDocument | null = null;
-
-      try {
-        const legacyRaw =
-          window.localStorage.getItem(STORAGE_KEY);
-
-        if (legacyRaw) {
-          migratedDocument = readImportedDocument(
-            JSON.parse(legacyRaw),
-          );
-        }
-      } catch {
-        // Ignore malformed legacy data and start with a fresh CV.
-      }
-
-      if (!migratedDocument) {
-        migratedDocument = createDefaultDocument();
-      }
-
-      collection = createCollection(
-        [migratedDocument],
-        migratedDocument.id,
-      );
-    }
-
-    latestCollectionRef.current = collection;
-    setDocuments(collection.documents);
-    setActiveDocumentId(collection.activeDocumentId);
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    latestCollectionRef.current = createCollection(
-      documents,
-      activeDocumentId,
-    );
-  }, [documents, activeDocumentId]);
-
-  useEffect(() => {
-    if (!ready || !cv || documents.length === 0) return;
-
-    setSaveStatus("saving");
-
-    const timeout = window.setTimeout(() => {
-      setSaveStatus(
-        saveDocumentCollection(
-          createCollection(documents, activeDocumentId),
-        )
-          ? "saved"
-          : "error",
-      );
-    }, 350);
-
-    return () => window.clearTimeout(timeout);
-  }, [activeDocumentId, cv, documents, ready]);
-
-  useEffect(() => {
-    if (!ready) return;
-
-    function persistLatestCollection() {
-      const collection = latestCollectionRef.current;
-
-      if (collection.documents.length > 0) {
-        setSaveStatus(
-          saveDocumentCollection(collection) ? "saved" : "error",
-        );
-      }
-    }
-
-    function handleVisibilityChange() {
-      if (window.document.visibilityState === "hidden") {
-        persistLatestCollection();
-      }
-    }
-
-    window.addEventListener("pagehide", persistLatestCollection);
-    window.document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange,
-    );
-
-    return () => {
-      window.removeEventListener(
-        "pagehide",
-        persistLatestCollection,
-      );
-      window.document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange,
-      );
-    };
-  }, [ready]);
-
-  function updateActiveDocument(document: CVDocument) {
-    const nextDocuments = documents.map((item) =>
-      item.id === activeDocumentId ? document : item,
-    );
-
-    commitCollection(nextDocuments, activeDocumentId);
-  }
-
-  function createDocument() {
-    const nextDocument = createDefaultDocument();
-    nextDocument.name = getUniqueDocumentName(nextDocument.name);
-
-    const nextDocuments = [...documents, nextDocument];
-
-    commitCollection(nextDocuments, nextDocument.id);
-  }
-
-  function duplicateDocument() {
-    if (!cv) return;
-
-    const identity = createDefaultDocument();
-    const now = new Date().toISOString();
-    const duplicate: CVDocument = {
-      ...cv,
-      id: identity.id,
-      name: getUniqueDocumentName(
-        (cv.name || "Untitled CV") + " (copy)",
-      ),
-      createdAt: now,
-      updatedAt: now,
-      sections: cv.sections.map((section) => ({ ...section })),
-    };
-
-    commitCollection([...documents, duplicate], duplicate.id);
-  }
-
-  function renameDocument() {
-    if (!cv) return;
-
-    const requestedName = window.prompt(
-      "Name this CV",
-      cv.name || "Untitled CV",
-    );
-
-    if (requestedName === null) return;
-
-    const name = requestedName.trim() || "Untitled CV";
-    updateActiveDocument({
-      ...cv,
-      name,
-      updatedAt: new Date().toISOString(),
-    });
-  }
-
-  function deleteDocument() {
-    if (!cv) return;
-
-    const confirmed = window.confirm(
-      documents.length === 1
-        ? "Delete this CV and start a new one?"
-        : "Delete this CV? This cannot be undone.",
-    );
-
-    if (!confirmed) return;
-
-    if (documents.length === 1) {
-      const replacement = createDefaultDocument();
-      commitCollection([replacement], replacement.id);
-      return;
-    }
-
-    const nextDocuments = documents.filter(
-      (document) => document.id !== activeDocumentId,
-    );
-    commitCollection(nextDocuments, nextDocuments[0].id);
-  }
-
-  function resetDocument() {
-    if (!cv) return;
-
-    const confirmed = window.confirm(
-      "Reset this CV? All current content will be removed.",
-    );
-
-    if (!confirmed) return;
-
-    const blankDocument = createDefaultDocument();
-    updateActiveDocument({
-      ...blankDocument,
-      id: cv.id,
-      name: cv.name,
-      createdAt: cv.createdAt,
-    });
-  }
-
-  function exportDocument() {
-    if (!cv) return;
-
-    const payload = JSON.stringify(
-      {
-        version: cv.version,
-        document: cv,
-      },
-      null,
-      2,
-    );
-
-    const blob = new Blob([payload], {
-      type: "application/json",
-    });
-
-    const url = URL.createObjectURL(blob);
-    const anchor = window.document.createElement("a");
-    const safeName =
-      (cv.name || "cv")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "cv";
-
-    anchor.href = url;
-    anchor.download = safeName + ".json";
-    anchor.click();
-
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function importDocument() {
-    fileInputRef.current?.click();
-  }
-
-  function handleImportFile(
-    event: ChangeEvent<HTMLInputElement>,
-  ) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    setImportError("");
-
-    if (file.size > MAX_IMPORT_FILE_SIZE) {
-      setImportError(
-        "That file is too large to import. Choose a CV backup under 5 MB.",
-      );
-      event.target.value = "";
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      try {
-        const imported = readImportedDocument(
-          JSON.parse(String(reader.result)),
-        );
-
-        if (!imported) {
-          setImportError(
-            "That file does not contain a valid CV document.",
-          );
-          return;
-        }
-
-        const identity = createDefaultDocument();
-        const now = new Date().toISOString();
-        const importedDocument: CVDocument = {
-          ...imported,
-          id: identity.id,
-          name: getUniqueDocumentName(
-            imported.name.trim() || "Imported CV",
-          ),
-          createdAt: now,
-          updatedAt: now,
-        };
-
-        const currentCollection = latestCollectionRef.current;
-        commitCollection(
-          [...currentCollection.documents, importedDocument],
-          importedDocument.id,
-        );
-      } catch {
-        setImportError(
-          "Could not read that file as JSON.",
-        );
-      } finally {
-        event.target.value = "";
-      }
-    };
-
-    reader.onerror = () => {
-      setImportError("Could not read that file.");
-      event.target.value = "";
-    };
-
-    reader.readAsText(file);
-  }
-
-  function printDocument() {
-    window.print();
-  }
-
-  if (!ready || !cv) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f5f5f3] px-6 text-sm text-gray-500">
-        Loading CV Studio…
-      </main>
-    );
-  }
-
-  const saveMessage =
-    saveStatus === "saving"
-      ? "Saving in this browser…"
-      : saveStatus === "saved"
-        ? "Saved in this browser"
-        : "Could not save here. Use Export to back up your CV.";
-
+export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#f5f5f3]">
-      <header className="cv-app-header sticky top-0 z-20 border-b border-gray-200 bg-[#f5f5f3]/95 backdrop-blur print:hidden">
-        <div className="mx-auto max-w-[1500px] space-y-3 px-5 py-3 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-base font-semibold tracking-tight text-gray-900">
-                CV Studio
-              </h1>
-              <p className="text-xs text-gray-500">
-                Your documents stay in this browser.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json,.json"
-                onChange={handleImportFile}
-                className="hidden"
-              />
-
-              <button
-                type="button"
-                onClick={importDocument}
-                className="border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:border-gray-500 hover:text-gray-900"
-              >
-                Import
-              </button>
-
-              <button
-                type="button"
-                onClick={exportDocument}
-                className="border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:border-gray-500 hover:text-gray-900"
-              >
-                Export
-              </button>
-
-              <button
-                type="button"
-                onClick={printDocument}
-                className="bg-gray-900 px-3 py-2 text-xs font-medium text-white transition hover:bg-gray-700"
-              >
-                Print / PDF
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="min-w-[190px] flex-1">
-              <span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-gray-500">
-                Current CV
-              </span>
-              <select
-                value={activeDocumentId}
-                onChange={(event) =>
-                  commitCollection(documents, event.target.value)
-                }
-                className="w-full border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-gray-700"
-              >
-                {documents.map((document) => (
-                  <option key={document.id} value={document.id}>
-                    {document.name || "Untitled CV"}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <button
-              type="button"
-              onClick={createDocument}
-              className="border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:border-gray-500"
-            >
-              New CV
-            </button>
-            <button
-              type="button"
-              onClick={duplicateDocument}
-              className="border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:border-gray-500"
-            >
-              Duplicate
-            </button>
-            <button
-              type="button"
-              onClick={renameDocument}
-              className="border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:border-gray-500"
-            >
-              Rename
-            </button>
-            <button
-              type="button"
-              onClick={deleteDocument}
-              className="border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:border-red-300 hover:text-red-600"
-            >
-              Delete
-            </button>
-
-            <span
-              role="status"
-              aria-live="polite"
-              className={
-                saveStatus === "error"
-                  ? "ml-auto text-xs text-red-700"
-                  : "ml-auto text-xs text-gray-500"
-              }
-            >
-              {saveMessage}
-            </span>
-          </div>
+    <main className="min-h-screen overflow-hidden bg-[#f8f9fb] text-slate-950">
+      <header className="relative z-10 border-b border-slate-200/80 bg-white/80">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+          <Link href="/" className="flex items-center gap-3" aria-label="CV Studio home">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-950 text-xs font-bold text-white">CV</span>
+            <span className="text-base font-semibold tracking-tight">CV Studio</span>
+          </Link>
+          <nav className="hidden items-center gap-8 text-sm text-slate-600 md:flex" aria-label="Main navigation">
+            <a href="#how-it-works" className="hover:text-slate-950">How it works</a>
+            <a href="#templates" className="hover:text-slate-950">Templates</a>
+            <a href="#privacy" className="hover:text-slate-950">Privacy</a>
+          </nav>
+          <Link href="/workspace" className="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">Open workspace</Link>
         </div>
       </header>
 
-      {importError ? (
-        <div className="cv-import-error border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700 print:hidden">
-          {importError}
+      <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-28 lg:pt-24">
+        <div className="relative z-10">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
+            A better space for your next move
+          </div>
+          <h1 className="mt-7 max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+            Your experience deserves a clearer story.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+            Create a thoughtful CV, keep versions for different opportunities, and export a clean PDF. Start right away; your documents stay in this browser.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link href="/workspace" className="rounded-xl bg-blue-700 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-700/15 transition hover:bg-blue-800">Build your CV <span aria-hidden="true">→</span></Link>
+            <a href="#templates" className="rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">Explore the designs</a>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+            <span>✓ No account</span><span>✓ Autosaved locally</span><span>✓ Print or save as PDF</span>
+          </div>
         </div>
-      ) : null}
 
-      <div className="cv-layout mx-auto grid max-w-[1500px] lg:grid-cols-[430px_minmax(0,1fr)]">
-        <CVEditor
-          document={cv}
-          onChange={updateActiveDocument}
-          onReset={resetDocument}
-        />
-        <CVPreview document={cv} />
-      </div>
+        <div className="relative mx-auto w-full max-w-[520px]">
+          <div className="absolute -right-12 -top-8 h-64 w-64 rounded-full bg-blue-200/50 blur-3xl"></div>
+          <div className="absolute -bottom-10 -left-10 h-56 w-56 rounded-full bg-violet-200/40 blur-3xl"></div>
+          <div className="relative rotate-[1.5deg] rounded-[2rem] border border-slate-200/80 bg-white/70 p-4 shadow-2xl shadow-slate-900/10 backdrop-blur sm:p-6">
+            <div className="mb-4 flex items-center justify-between px-1">
+              <div><p className="text-xs font-semibold text-slate-950">Live CV preview</p><p className="mt-1 text-[10px] text-slate-400">A4 · Professional</p></div>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">Saved locally</span>
+            </div>
+            <div className="mx-auto min-h-[460px] max-w-[360px] bg-white px-8 py-9 shadow-[0_8px_30px_rgba(15,23,42,0.08)] sm:px-10">
+              <div className="border-b border-slate-200 pb-5">
+                <div className="h-4 w-36 rounded-sm bg-slate-900"></div><div className="mt-2 h-2 w-28 rounded-sm bg-blue-600"></div>
+                <div className="mt-4 flex gap-3"><div className="h-1.5 w-20 rounded bg-slate-200"></div><div className="h-1.5 w-24 rounded bg-slate-200"></div><div className="h-1.5 w-16 rounded bg-slate-200"></div></div>
+              </div>
+              <div className="mt-6"><div className="h-2 w-20 rounded bg-blue-600"></div><div className="mt-3 h-1.5 w-full rounded bg-slate-200"></div><div className="mt-2 h-1.5 w-full rounded bg-slate-100"></div><div className="mt-2 h-1.5 w-5/6 rounded bg-slate-100"></div></div>
+              <div className="mt-7"><div className="h-2 w-24 rounded bg-blue-600"></div><div className="mt-4 flex justify-between"><div className="h-2 w-28 rounded bg-slate-700"></div><div className="h-1.5 w-12 rounded bg-slate-200"></div></div><div className="mt-2 h-1.5 w-32 rounded bg-slate-300"></div><div className="mt-3 space-y-2"><div className="h-1.5 w-full rounded bg-slate-100"></div><div className="h-1.5 w-full rounded bg-slate-100"></div><div className="h-1.5 w-4/5 rounded bg-slate-100"></div></div></div>
+              <div className="mt-7"><div className="h-2 w-20 rounded bg-blue-600"></div><div className="mt-3 h-1.5 w-36 rounded bg-slate-300"></div><div className="mt-2 h-1.5 w-32 rounded bg-slate-100"></div></div>
+              <div className="mt-7 flex flex-wrap gap-2"><div className="h-5 w-16 rounded-full bg-slate-100"></div><div className="h-5 w-20 rounded-full bg-slate-100"></div><div className="h-5 w-14 rounded-full bg-slate-100"></div><div className="h-5 w-24 rounded-full bg-slate-100"></div></div>
+            </div>
+            <div className="absolute -bottom-4 -right-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:-right-7">
+              <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">✓</span><div><p className="text-xs font-semibold text-slate-900">Ready when you are</p><p className="mt-1 text-[10px] text-slate-500">No signup or setup</p></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-slate-200 bg-white">
+        <div className="mx-auto grid max-w-7xl gap-5 px-5 py-7 sm:grid-cols-3 lg:px-8">
+          <div className="flex items-center gap-3"><span className="text-lg text-blue-700">01</span><div><p className="text-sm font-semibold">Write with focus</p><p className="mt-1 text-xs text-slate-500">Structured sections keep it simple</p></div></div>
+          <div className="flex items-center gap-3"><span className="text-lg text-blue-700">02</span><div><p className="text-sm font-semibold">Make useful versions</p><p className="mt-1 text-xs text-slate-500">Keep a CV for every direction</p></div></div>
+          <div className="flex items-center gap-3"><span className="text-lg text-blue-700">03</span><div><p className="text-sm font-semibold">Keep control</p><p className="mt-1 text-xs text-slate-500">Your content stays in your browser</p></div></div>
+        </div>
+      </section>
+
+      <section id="templates" className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Start with a design</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">A strong layout, ready for your story.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">Both designs keep the focus on your experience and stay readable on screen and on paper.</p></div>
+          <Link href="/workspace" className="text-sm font-semibold text-blue-700 hover:text-blue-900">Browse all templates <span aria-hidden="true">→</span></Link>
+        </div>
+        <div className="mt-9 grid gap-5 md:grid-cols-2">
+          {designs.map((design) => <article key={design.name} className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+            <div className={design.canvas + " p-7 sm:p-10"}>
+              <div className="mx-auto min-h-[300px] max-w-xs bg-white p-8 shadow-xl shadow-slate-900/10">
+                <div className={design.tone + " h-3 w-28 rounded"}></div><div className="mt-3 h-2 w-20 rounded bg-slate-300"></div>
+                <div className="mt-8 space-y-2"><div className="h-1.5 w-full rounded bg-slate-100"></div><div className="h-1.5 w-5/6 rounded bg-slate-100"></div><div className="h-1.5 w-4/6 rounded bg-slate-100"></div></div>
+                <div className="mt-7 h-2 w-16 rounded bg-slate-400"></div><div className="mt-3 space-y-2"><div className="h-1.5 w-full rounded bg-slate-100"></div><div className="h-1.5 w-5/6 rounded bg-slate-100"></div><div className="h-1.5 w-11/12 rounded bg-slate-100"></div></div>
+                <div className="mt-7 h-2 w-20 rounded bg-slate-400"></div><div className="mt-3 space-y-2"><div className="h-1.5 w-full rounded bg-slate-100"></div><div className="h-1.5 w-3/4 rounded bg-slate-100"></div></div>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-4 p-5 sm:p-6"><div><h3 className="font-semibold">{design.name}</h3><p className="mt-1 text-sm text-slate-500">{design.label}</p></div><Link href="/workspace" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">Use design</Link></div>
+          </article>)}
+        </div>
+      </section>
+
+      <section id="how-it-works" className="bg-slate-950 text-white">
+        <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">A clear path from draft to PDF</p><h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">The tools you need. None of the account setup.</h2>
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            <div className="border-t border-white/15 pt-5"><p className="text-sm font-semibold">Create your workspace</p><p className="mt-2 text-sm leading-6 text-slate-400">Open the editor, choose a layout, and start adding your experience.</p></div>
+            <div className="border-t border-white/15 pt-5"><p className="text-sm font-semibold">Shape every version</p><p className="mt-2 text-sm leading-6 text-slate-400">Organize sections, keep several CVs, and tailor each one for a direction.</p></div>
+            <div className="border-t border-white/15 pt-5"><p className="text-sm font-semibold">Export when ready</p><p className="mt-2 text-sm leading-6 text-slate-400">Print or save a PDF, and export a backup you can move between devices.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy" className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+        <div className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Your data, your call</p><h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Your CV stays in this browser.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">No account and no cloud CV storage. Your browser can be cleared or shared, so export a backup and avoid leaving your CV on a public device.</p></div>
+          <Link href="/workspace" className="inline-flex items-center justify-center rounded-xl bg-blue-700 px-5 py-3.5 text-sm font-semibold text-white hover:bg-blue-800">Open CV Studio <span className="ml-2" aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-7 text-xs text-slate-500 lg:px-8"><span>© {new Date().getFullYear()} CV Studio</span><span>Make a clear case for your next opportunity.</span><Link href="/workspace" className="font-semibold text-slate-700 hover:text-slate-950">Open workspace</Link></div>
+      </footer>
     </main>
   );
 }
