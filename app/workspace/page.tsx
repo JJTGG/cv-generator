@@ -55,6 +55,7 @@ function readImportedDocument(value: unknown): CVDocument | null {
 export default function HomePage() {
   const [documents, setDocuments] = useState<CVDocument[]>([]);
   const [view, setView] = useState<WorkspaceView>("dashboard");
+  const launchQueryHandledRef = useRef(false);
   const [activeDocumentId, setActiveDocumentId] = useState("");
   const [ready, setReady] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saving");
@@ -139,6 +140,24 @@ export default function HomePage() {
     setActiveDocumentId(collection.activeDocumentId);
     setReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!ready || launchQueryHandledRef.current) return;
+    launchQueryHandledRef.current = true;
+    const query = new URLSearchParams(window.location.search);
+    const requestedTemplate = query.get("template");
+
+    if (requestedTemplate === "professional" || requestedTemplate === "modern") {
+      createDocument(requestedTemplate);
+      window.history.replaceState(null, "", "/workspace");
+      return;
+    }
+
+    if (query.get("view") === "templates") {
+      setView("templates");
+      window.history.replaceState(null, "", "/workspace");
+    }
+  }, [ready]);
 
   useEffect(() => {
     latestCollectionRef.current = createCollection(
