@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import type { CVDocument } from "@/lib/document/types";
+import { ModernTemplate } from "@/components/preview/templates/ModernTemplate";
 import { ProfessionalTemplate } from "@/components/preview/templates/ProfessionalTemplate";
 
 export type CVTemplate = {
@@ -18,6 +19,12 @@ export const CV_TEMPLATES: CVTemplate[] = [
     name: "Professional",
     description: "A clean, traditional CV layout.",
     component: ProfessionalTemplate,
+  },
+  {
+    id: "modern",
+    name: "Modern",
+    description: "A crisp layout with a subtle blue accent.",
+    component: ModernTemplate,
   },
 ];
 
