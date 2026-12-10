@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 const designs = [
-  { name: "Professional", label: "Clear and classic", tone: "bg-slate-950", canvas: "bg-slate-100" },
-  { name: "Modern", label: "A little more expressive", tone: "bg-blue-600", canvas: "bg-blue-50" },
+  { id: "professional", name: "Professional", label: "Clear and classic", tone: "bg-slate-950", canvas: "bg-slate-100" },
+  { id: "modern", name: "Modern", label: "A little more expressive", tone: "bg-blue-600", canvas: "bg-blue-50" },
 ];
 
 export default function LandingPage() {
@@ -80,7 +80,7 @@ export default function LandingPage() {
       <section id="templates" className="mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">Start with a design</p><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">A strong layout, ready for your story.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">Both designs keep the focus on your experience and stay readable on screen and on paper.</p></div>
-          <Link href="/workspace" className="text-sm font-semibold text-blue-700 hover:text-blue-900">Browse all templates <span aria-hidden="true">→</span></Link>
+          <Link href="/workspace?view=templates" className="text-sm font-semibold text-blue-700 hover:text-blue-900">Browse all templates <span aria-hidden="true">→</span></Link>
         </div>
         <div className="mt-9 grid gap-5 md:grid-cols-2">
           {designs.map((design) => <article key={design.name} className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
@@ -92,7 +92,7 @@ export default function LandingPage() {
                 <div className="mt-7 h-2 w-20 rounded bg-slate-400"></div><div className="mt-3 space-y-2"><div className="h-1.5 w-full rounded bg-slate-100"></div><div className="h-1.5 w-3/4 rounded bg-slate-100"></div></div>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-4 p-5 sm:p-6"><div><h3 className="font-semibold">{design.name}</h3><p className="mt-1 text-sm text-slate-500">{design.label}</p></div><Link href="/workspace" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">Use design</Link></div>
+            <div className="flex items-center justify-between gap-4 p-5 sm:p-6"><div><h3 className="font-semibold">{design.name}</h3><p className="mt-1 text-sm text-slate-500">{design.label}</p></div><Link href={"/workspace?template=" + design.id} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">Use design</Link></div>
           </article>)}
         </div>
       </section>
