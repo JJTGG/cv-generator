@@ -1,6 +1,12 @@
 # CV Studio
 
-CV Studio is a browser-based CV editor for creating, previewing, and printing a professional CV. It is designed to work without accounts: your CV stays in this browser unless you export it yourself.
+CV Studio is a browser-based CV workspace for creating, organizing, and exporting professional CVs. Start from the product home, manage documents in your workspace, choose a design, and edit with a live preview. No account is required; CVs stay in this browser unless you export them.
+
+## Product areas
+
+- **Product home** (`/`): explains the workflow, privacy model, and available designs.
+- **Workspace** (`/workspace`): manage local CVs, start from a template, import backups, and continue editing.
+- **Editor**: tailor sections, compare the live preview, and print or save a PDF.
 
 ## Current features
 
@@ -40,13 +46,13 @@ npm run lint   # Run ESLint
 
 ## Data and privacy
 
-The editor stores the active CV in this browser's local storage. The current app does not require an account or send the CV to a CV Studio server. Browser storage is local to the browser profile and can be removed when site data is cleared; use **Export** to keep a backup. Avoid using a shared device without clearing your information afterward.
+The workspace stores CVs in this browser's local storage. The current app does not require an account or send the CV to a CV Studio server. Browser storage is local to the browser profile and can be removed when site data is cleared; use **Export** to keep a backup. Avoid using a shared device without clearing your information afterward.
 
 See [docs/PRIVACY.md](docs/PRIVACY.md) for the current data-flow summary and planned safeguards.
 
 ## Project direction
 
-The goal is a complete, dependable CV editor with flexible sections, useful templates, reliable local data, and readable exports.
+The product goal is a dependable CV workspace with clear entry points, multiple local documents, flexible editing, useful templates, and readable exports.
 
 - [Product requirements and roadmap](docs/PRODUCT.md)
 - [Architecture and data model](docs/ARCHITECTURE.md)
