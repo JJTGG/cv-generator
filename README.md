@@ -48,6 +48,8 @@ npm run lint   # Run ESLint
 
 The workspace stores CVs in this browser's local storage. The current app does not require an account or send the CV to a CV Studio server. Browser storage is local to the browser profile and can be removed when site data is cleared; use **Export** to keep a backup. Avoid using a shared device without clearing your information afterward.
 
+Before switching browsers, devices, or clearing site data, export a JSON backup of each CV you want to retain. A printed PDF is a finished document, not a restorable workspace backup. Treat exported JSON files as sensitive personal data.
+
 See [docs/PRIVACY.md](docs/PRIVACY.md) for the current data-flow summary and planned safeguards.
 
 ## Project direction
