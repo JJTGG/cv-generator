@@ -2,6 +2,28 @@
 
 CV Studio is a browser-based CV workspace for creating, organizing, and exporting professional CVs. Start from the product home, manage documents in your workspace, choose a design, and edit with a live preview. No account is required; CVs stay in this browser unless you export them.
 
+
+[Live project](https://cv-generator-dusky-ten.vercel.app) · [Source](https://github.com/JJTGG/cv-generator)
+
+![CV Studio public interface](docs/portfolio/cv-generator-public-2026-12-29.jpg)
+
+*Actual public deployment, captured 29 December 2026. The screenshot is not a mockup.*
+
+## Implementation and verification
+
+Next.js App Router, React and TypeScript. The workspace updates a versioned local CV collection, renders the active template and saves changes locally after a short debounce.
+
+```mermaid
+flowchart LR
+ A[Workspace] --> B[Typed CV collection]
+ B --> C[Local storage]
+ B --> D[Template preview]
+ D --> E[Browser print or PDF]
+ B --> F[JSON backup]
+```
+
+[Latest Build workflow](https://github.com/JJTGG/cv-generator/actions/runs/51654445257) succeeded on the audited main revision. The public home loaded; no personal CV data was opened. Build success is not proof of an end-to-end export test.
+
 ## Product areas
 
 - **Product home** (`/`): explains the workflow, privacy model, and available designs.
