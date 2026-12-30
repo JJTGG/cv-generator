@@ -82,6 +82,10 @@ The product goal is a dependable CV workspace with clear entry points, multiple 
 - [Architecture and data model](docs/ARCHITECTURE.md)
 - [Privacy and data handling](docs/PRIVACY.md)
 
+## Export verification
+
+Before sharing a PDF, inspect every page in print preview for clipped text, unexpected page breaks, and missing sections. Use sample CV data when reporting export issues rather than attaching a document containing personal information.
+
 ## Contributing
 
 Use the issue tracker to discuss product changes before large implementation work. Keep CV content out of logs and analytics. See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow.
